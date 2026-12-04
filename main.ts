@@ -1,4 +1,4 @@
-import { mkdirSync, writeFileSync } from "node:fs";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -20,4 +20,17 @@ const outDir = process.env.MAKEFUN_OUTPUT_DIR
 mkdirSync(outDir, { recursive: true });
 const outPath = join(outDir, "entry.txt");
 writeFileSync(outPath, LINE, "utf8");
+
+// Read-back validation: the file on disk must be exactly the line,
+// 1-280 characters, and not only whitespace.
+const written = readFileSync(outPath, "utf8");
+if (written !== LINE) {
+  throw new Error("entry.txt does not match the entry line");
+}
+if (written.length < 1 || written.length > 280) {
+  throw new Error(`entry.txt must be 1-280 characters, got ${written.length}`);
+}
+if (written.trim().length === 0) {
+  throw new Error("entry.txt must not be only whitespace");
+}
 console.log(`wrote entry.txt (${LINE.length} characters): ${LINE}`);
